@@ -1,0 +1,13 @@
+{
+  "name": "pnu-questmate-netlify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PNU QuestMate - Netlify-ready live campus quest prototype",
+  "scripts": {
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

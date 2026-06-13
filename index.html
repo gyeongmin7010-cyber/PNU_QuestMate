@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PNU QuestMate | AI 캠퍼스 퀘스트 도우미</title>
+  <meta name="description" content="부산대 공개 데이터를 실시간으로 읽어 오늘의 캠퍼스 퀘스트를 만드는 Netlify 프로토타입" />
+  <style>
+    :root{
+      --bg:#07111f;--card:#101d33;--card2:#132849;--text:#f7fbff;--muted:#a9b8cc;--line:rgba(255,255,255,.12);
+      --brand:#47a3ff;--mint:#46e6b3;--warn:#ffd166;--hot:#ff7b7b;--shadow:0 24px 80px rgba(0,0,0,.32);--radius:28px;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top left,#18416d 0,#07111f 42%,#050911 100%);color:var(--text);min-height:100vh}
+    a{color:inherit}.wrap{width:min(1180px,92vw);margin:0 auto}.hero{padding:38px 0 20px;display:grid;grid-template-columns:1.03fr .97fr;gap:24px;align-items:stretch}.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.07);color:#dceeff;font-weight:700;font-size:13px}.title{font-size:clamp(34px,5.2vw,64px);line-height:1.02;margin:18px 0 14px;font-weight:900;letter-spacing:-.06em}.title span{background:linear-gradient(120deg,var(--mint),var(--brand));-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:18px;line-height:1.72;color:#d4e1f2;max-width:680px}.heroPanel,.phone,.section,.questBox{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.045));border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);backdrop-filter:blur(10px)}
+    .heroPanel{padding:20px}.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}.stat{padding:16px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid var(--line)}.stat b{display:block;font-size:30px}.stat span{color:var(--muted);font-size:13px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{border:0;border-radius:16px;padding:13px 16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--brand),#7c5cff);color:white;box-shadow:0 12px 30px rgba(71,163,255,.24)}.btn.secondary{background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:none}.btn:disabled{opacity:.56;cursor:not-allowed}.phone{padding:18px;min-height:520px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.dot{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 20px var(--mint)}.screen{background:#ecf5ff;color:#10213a;border-radius:24px;padding:16px;min-height:470px}.screen h3{margin:0 0 12px;font-size:18px}.questCard{background:white;border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(47,82,130,.12);margin-bottom:12px;border:1px solid #dce8f6}.questCard b{display:block;color:#09223e;margin-bottom:6px}.questCard p{margin:0;color:#496078;line-height:1.48;font-size:14px}.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pill{font-size:12px;padding:7px 9px;border-radius:999px;background:#eaf3ff;color:#1964aa;font-weight:800}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0 40px}.section{padding:20px}.section h2{margin:0 0 12px;font-size:24px}.section p{color:var(--muted);line-height:1.6}.dataList{display:grid;gap:10px;margin-top:14px}.dataItem{padding:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:18px}.dataItem strong{display:block;margin-bottom:5px}.dataItem small{color:var(--muted)}.chat{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px}.input{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);border-radius:16px;padding:13px 14px;outline:none}.answer{margin-top:12px;padding:15px;border-radius:18px;background:rgba(70,230,179,.11);border:1px solid rgba(70,230,179,.22);line-height:1.65}.stampbook{display:flex;gap:10px;flex-wrap:wrap}.stamp{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.22);font-size:28px}.stamp.on{background:linear-gradient(135deg,#46e6b3,#47a3ff);border:0}.footer{padding:12px 0 38px;color:var(--muted);font-size:13px}.source{word-break:break-all}.toast{position:fixed;right:18px;bottom:18px;background:#0b1729;border:1px solid var(--line);box-shadow:var(--shadow);padding:14px 16px;border-radius:16px;display:none}.toast.show{display:block}.live{color:var(--mint);font-weight:900}.demo{color:var(--warn);font-weight:900}@media(max-width:860px){.hero,.grid{grid-template-columns:1fr}.phone{min-height:auto}.screen{min-height:420px}.statgrid{grid-template-columns:1fr 1fr}.chat{grid-template-columns:1fr}.btn{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="heroPanel">
+        <span class="badge"><span class="dot"></span> Netlify Live Connected Prototype</span>
+        <h1 class="title">PNU <span>QuestMate</span></h1>
+        <p class="lead">부산대 공개 페이지의 식단, 좌석현황, 공지사항, 학사일정을 서버리스 함수로 불러오고, 학생 상황에 맞춰 오늘의 캠퍼스 퀘스트로 바꾸는 AI형 서비스 프로토타입.</p>
+        <div class="actions">
+          <button class="btn" id="refreshBtn">실시간 데이터 새로고침</button>
+          <button class="btn secondary" id="questBtn">오늘의 퀘스트 생성</button>
+        </div>
+        <div class="statgrid">
+          <div class="stat"><b id="mealCount">-</b><span>식단 데이터</span></div>
+          <div class="stat"><b id="seatCount">-</b><span>좌석 데이터</span></div>
+          <div class="stat"><b id="noticeCount">-</b><span>공지 데이터</span></div>
+          <div class="stat"><b id="mode">대기</b><span>연동 상태</span></div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="topbar"><b>AI Quest Preview</b><span id="updated">업데이트 전</span></div>
+        <div class="screen">
+          <h3>오늘의 캠퍼스 퀘스트</h3>
+          <div class="questCard">
+            <b id="questTitle">데이터를 새로고침해 퀘스트를 생성하세요</b>
+            <p id="questBody">Netlify에 배포하면 /.netlify/functions/pnu-data 경로에서 부산대 공개 데이터를 가져옵니다.</p>
+            <div class="pillrow" id="questPills"><span class="pill">식단</span><span class="pill">좌석</span><span class="pill">공지</span></div>
+          </div>
+          <div class="questCard">
+            <b>효원 스탬프북</b>
+            <p>퀘스트를 완료했다고 가정하면 발표 시 스탬프가 채워지는 인터랙션을 보여줄 수 있습니다.</p>
+            <div class="pillrow"><button class="btn secondary" id="stampBtn" style="color:#10213a;background:#eaf3ff">스탬프 찍기</button></div>
+          </div>
+          <div class="stampbook" id="stamps"><div class="stamp">🍚</div><div class="stamp">📚</div><div class="stamp">📢</div><div class="stamp">🗺️</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="section">
+        <h2>실시간 식단</h2>
+        <p>부산대 식단 공개 페이지에서 가져온 내용을 요약 표시합니다.</p>
+        <div class="dataList" id="mealList"><div class="dataItem">새로고침 전입니다.</div></div>
+      </div>
+      <div class="section">
+        <h2>실시간 좌석현황</h2>
+        <p>잔여석이 많은 열람공간을 우선 추천합니다.</p>
+        <div class="dataList" id="seatList"><div class="dataItem">새로고침 전입니다.</div></div>
+      </div>
+      <div class="section">
+        <h2>공지사항 요약</h2>
+        <p>최근 공지를 AI 대화에서 바로 쓸 수 있도록 카드로 정리합니다.</p>
+        <div class="dataList" id="noticeList"><div class="dataItem">새로고침 전입니다.</div></div>
+      </div>
+      <div class="section">
+        <h2>AI 질문 시연</h2>
+        <p>받아온 데이터를 바탕으로 퀘스트형 답변을 생성합니다.</p>
+        <div class="chat"><input class="input" id="question" value="공강 2시간인데 밥 먹고 공부할 곳 추천해줘" /><button class="btn" id="askBtn">질문</button></div>
+        <div class="answer" id="answer">질문 버튼을 누르면 현재 데이터 기반 답변이 생성됩니다.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>데이터 출처</h2>
+      <p>개인 아이디/비밀번호를 수집하지 않고 부산대 모바일 공개 페이지를 서버리스 함수에서 읽습니다. 배포 후 함수 로그에서 연동 상태를 확인할 수 있습니다.</p>
+      <div class="dataList source" id="sourceList"></div>
+    </section>
+
+    <div class="footer">PNU QuestMate · Team Project Prototype · 개인정보 미수집 설계</div>
+  </main>
+  <div class="toast" id="toast">처리 완료</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let state = null;
+  let stampIndex = 0;
+
+  const fallbackData = {
+    ok:false, mode:'local-demo', updatedAt:new Date().toISOString(),
+    sources:{meals:'https://m.pusan.ac.kr/ko/meals',seats:'https://m.pusan.ac.kr/ko/seat',notices:'https://m.pusan.ac.kr/ko/notice/cover/list/1?current=notice',academic:'https://m.pusan.ac.kr/ko/notice/cover/list/1?current=haksa'},
+    meals:[{cafeteria:'로컬 미리보기',meals:[{type:'중식',menu:'Netlify 배포 후 실시간 식단이 표시됩니다.'}]}],
+    seats:[{name:'로컬 미리보기 좌석',available:0,total:null,occupancy:null}],
+    notices:[{no:'DEMO',title:'Netlify 함수가 연결되면 최신 공지사항이 표시됩니다.',date:new Date().toISOString().slice(0,10),views:0}],
+    academic:[{title:'Netlify 배포 후 학사일정 표시',start:new Date().toISOString().slice(0,10).replaceAll('-','.'),end:new Date().toISOString().slice(0,10).replaceAll('-','.')}]
+  };
+
+  function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+  function fmtTime(iso){ return new Date(iso).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  async function refresh(){
+    $('refreshBtn').disabled = true;
+    $('refreshBtn').textContent = '불러오는 중...';
+    try{
+      const res = await fetch('/.netlify/functions/pnu-data', { cache:'no-store' });
+      if(!res.ok) throw new Error('function failed');
+      state = await res.json();
+    }catch(e){
+      state = fallbackData;
+      state.error = e.message;
+    }
+    render(state);
+    generateQuest();
+    $('refreshBtn').disabled = false;
+    $('refreshBtn').textContent = '실시간 데이터 새로고침';
+    toast(state.ok ? '부산대 공개 데이터 연동 완료' : '로컬/대체 데이터로 표시 중');
+  }
+
+  function render(data){
+    const mealItems = (data.meals || []).flatMap(c => (c.meals || []).map(m => ({cafeteria:c.cafeteria, ...m})));
+    $('mealCount').textContent = mealItems.length;
+    $('seatCount').textContent = (data.seats || []).length;
+    $('noticeCount').textContent = (data.notices || []).length;
+    $('mode').innerHTML = data.ok ? '<span class="live">LIVE</span>' : '<span class="demo">DEMO</span>';
+    $('updated').textContent = '업데이트 ' + fmtTime(data.updatedAt);
+
+    $('mealList').innerHTML = mealItems.slice(0,6).map(m => `<div class="dataItem"><strong>${esc(m.cafeteria)} · ${esc(m.type)}</strong><small>${esc(m.menu)}</small></div>`).join('') || '<div class="dataItem">식단 데이터 없음</div>';
+    $('seatList').innerHTML = (data.seats || []).slice(0,7).map(s => `<div class="dataItem"><strong>${esc(s.name)}</strong><small>잔여석 ${esc(s.available)}${s.total ? ` / 전체 ${esc(s.total)}` : ''}${s.occupancy !== null ? ` · 점유율 ${esc(s.occupancy)}%` : ''}</small></div>`).join('') || '<div class="dataItem">좌석 데이터 없음</div>';
+    $('noticeList').innerHTML = (data.notices || []).slice(0,6).map(n => `<div class="dataItem"><strong>${esc(n.title)}</strong><small>${esc(n.date)} · 조회 ${esc(n.views)}</small></div>`).join('') || '<div class="dataItem">공지 데이터 없음</div>';
+    $('sourceList').innerHTML = Object.entries(data.sources || {}).map(([k,v]) => `<div class="dataItem"><strong>${esc(k)}</strong><small>${esc(v)}</small></div>`).join('');
+  }
+
+  function bestSeat(){ return [...(state?.seats || [])].sort((a,b)=>(b.available||0)-(a.available||0))[0]; }
+  function firstMeal(){ return (state?.meals || []).flatMap(c => (c.meals || []).map(m => ({cafeteria:c.cafeteria,...m}))).find(m => !/등록된 식단이 없습니다|배포 후/.test(m.menu)) || (state?.meals || [])[0]?.meals?.[0]; }
+  function topNotice(){ return (state?.notices || [])[0]; }
+  function topAcademic(){ return (state?.academic || [])[0]; }
+
+  function generateQuest(){
+    if(!state) state = fallbackData;
+    const seat = bestSeat(); const meal = firstMeal(); const notice = topNotice(); const academic = topAcademic();
+    $('questTitle').textContent = state.ok ? '실시간 데이터 기반 캠퍼스 퀘스트' : '배포 전 미리보기 퀘스트';
+    $('questBody').textContent = `1) ${meal?.cafeteria || '학생식당'}에서 ${meal?.type || '중식'} 확인 → 2) ${seat?.name || '열람실'} 이동${seat?.available != null ? `, 잔여석 ${seat.available}석` : ''} → 3) 오늘 확인할 공지: ${notice?.title || '최신 공지 확인'} → 4) 학사일정 체크: ${academic?.title || '학사일정 확인'}`;
+    $('questPills').innerHTML = ['식단 확인','좌석 추천','공지 요약','스탬프 획득'].map(x=>`<span class="pill">${x}</span>`).join('');
+  }
+
+  function ask(){
+    if(!state) state = fallbackData;
+    const q = $('question').value;
+    const seat = bestSeat(); const meal = firstMeal(); const notice = topNotice(); const academic = topAcademic();
+    $('answer').innerHTML = `<b>질문 분석:</b> ${esc(q)}<br><br>` +
+      `지금은 <b>${esc(meal?.cafeteria || '학생식당')}</b> 식단을 먼저 확인하고, 공부 장소는 잔여석 기준 <b>${esc(seat?.name || '열람실')}</b>을 추천합니다. ` +
+      `${seat?.available != null ? `현재 잔여석은 <b>${esc(seat.available)}</b>석으로 표시됩니다. ` : ''}` +
+      `추가로 오늘 확인할 공지는 <b>${esc(notice?.title || '최신 공지')}</b>, 가까운 학사일정은 <b>${esc(academic?.title || '학사일정')}</b>입니다.`;
+  }
+
+  $('refreshBtn').addEventListener('click', refresh);
+  $('questBtn').addEventListener('click', generateQuest);
+  $('askBtn').addEventListener('click', ask);
+  $('stampBtn').addEventListener('click', () => { const stamps=[...document.querySelectorAll('.stamp')]; stamps[stampIndex % stamps.length].classList.add('on'); stampIndex++; toast('효원 스탬프 획득'); });
+  render(fallbackData);
+</script>
+</body>
+</html>
